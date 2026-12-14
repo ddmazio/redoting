@@ -34,6 +34,8 @@ export type Person = {
   answers: string[] // answer to each PARTNER_QUESTION option, same order
   gradient: [string, string]
   accepts: boolean // whether they say yes after you like them
+  photo?: string
+  avatar?: string
 }
 
 export const PEOPLE: Person[] = [
@@ -46,7 +48,7 @@ export const PEOPLE: Person[] = [
       '“Honesty, even when it’s awkward.”',
       '“I go quiet first, then I want to talk it through.”',
     ],
-    gradient: ['#8fe3c3', '#ffb59a'], accepts: true,
+    gradient: ['#8fe3c3', '#ffb59a'], accepts: true, photo: '/carlos.jpg', avatar: '/carlos-avatar.jpg',
   },
   {
     id: 'miguel', name: 'Miguel R.', first: 'Miguel', age: 26, pronoun: 'he', match: 64, distance: 40,

@@ -68,7 +68,9 @@ function Photo({ p, w, h, r, big }: { p: (typeof PEOPLE)[number]; w: number | st
       <i style={{ position: 'absolute', left: -60, top: -40, width: big ? 354 : 260, height: big ? 354 : 260, borderRadius: '50%', background: big ? '#c4b5fd' : p.gradient[0], filter: 'blur(60px)', opacity: 0.9 }} />
       <i style={{ position: 'absolute', left: big ? 124 : 90, top: big ? 152 : 120, width: big ? 336 : 240, height: big ? 336 : 240, borderRadius: '50%', background: p.gradient[1], filter: 'blur(60px)', opacity: 0.85 }} />
       <i style={{ position: 'absolute', left: -40, top: big ? 228 : 180, width: big ? 283 : 200, height: big ? 283 : 200, borderRadius: '50%', background: big ? '#8fe3c3' : '#c4b5fd', filter: 'blur(60px)', opacity: 0.7 }} />
-      <span style={{ position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%,-50%)', color: '#15121e', opacity: 0.35 }}><Icon name="user" size={96} /></span>
+      {p.photo
+        ? <img src={p.photo} alt={`${p.first}, ${p.age}`} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 25%' }} />
+        : <span style={{ position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%,-50%)', color: '#15121e', opacity: 0.35 }}><Icon name="user" size={96} /></span>}
       <span style={{ position: 'absolute', left: 16, top: 16, display: 'inline-flex', gap: 6, alignItems: 'center', padding: '7px 12px 7px 10px', borderRadius: 16, background: 'rgba(21,18,30,.7)', color: '#f3f0fa', fontSize: 13, fontWeight: 500, backdropFilter: 'blur(12px)' }}><Icon name="pin" size={14} />{p.distance}m away</span>
     </div>
   )
@@ -170,7 +172,7 @@ export function Waiting() {
         <div style={{ display: 'flex', alignItems: 'center', position: 'relative' }}>
           <Avatar size={96} photo={s.photos[0]} style={{ border: '4px solid #15121e' }} />
           <i style={{ width: 70, height: 2, background: 'rgba(196,181,253,.5)' }} />
-          <Avatar size={96} gradient={['#ffb59a', '#8fe3c3']} style={{ border: '4px solid #15121e' }} />
+          <Avatar size={96} gradient={['#ffb59a', '#8fe3c3']} photo={p.avatar} style={{ border: '4px solid #15121e' }} />
           <Orb size={44} tone="night" dark style={{ position: 'absolute', left: '50%', top: '50%', marginLeft: -22, marginTop: -22 }} />
         </div>
         <h1 className="h1" style={{ marginTop: 74 }} aria-live="polite">Waiting for {p.first}...</h1>
@@ -229,7 +231,7 @@ function MapView({ progress = 0, arrived }: { progress?: number; arrived?: boole
       <span className="lbl" style={{ left: 118, top: 120 }}>UNION</span>
       <span className="lbl" style={{ left: 150, top: 430 }}>STREET</span>
       <span className="lbl" style={{ left: 262, top: 300 }}>LOWER VAILSBURG</span>
-      <Avatar size={52} gradient={p.gradient} className="pin-avatar" style={{ left: 300, top: 180, position: 'absolute' }} />
+      <Avatar size={52} gradient={p.gradient} photo={p.avatar} className="pin-avatar" style={{ left: 300, top: 180, position: 'absolute' }} />
       <span className="pin-label" style={{ left: 303, top: 212 }}>{p.first}</span>
       <span className="me" style={{ left: pt.x, top: pt.y }}><Icon name="nav" size={20} /></span>
     </div>
@@ -258,7 +260,7 @@ export function Tracking() {
       <div className="map-sheet">
         <h1 style={{ margin: 0, fontSize: 26, fontWeight: 600, letterSpacing: '-.03em' }}>Match Tracking</h1>
         <div style={{ marginTop: 18, display: 'flex', flexDirection: 'column' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}><Avatar size={28} gradient={p.gradient} /><span style={{ fontSize: 18, fontWeight: 500 }}>{p.name}</span></div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}><Avatar size={28} gradient={p.gradient} photo={p.avatar} /><span style={{ fontSize: 18, fontWeight: 500 }}>{p.name}</span></div>
           <i style={{ width: 2, height: 30, background: 'rgba(196,181,253,.45)', margin: '6px 0 6px 13px' }} />
           <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
             <i style={{ width: 28, height: 28, borderRadius: 14, border: '3px solid #c4b5fd', boxShadow: '0 0 12px rgba(196,181,253,.5)' }} />
@@ -284,7 +286,7 @@ export function Arrived() {
   const p = useCurrent()
   const start = () => {
     const today = (new Date().getDay() + 6) % 7
-    const it: Interaction = { id: `i-${Date.now()}`, name: p.name, first: p.first, pronoun: p.pronoun, gradient: p.gradient, day: today, when: 'Today', score: 0, status: 'pending', feelings: [], seeAgain: null, hasData: s.privacy.record, seconds: 0 }
+    const it: Interaction = { id: `i-${Date.now()}`, name: p.name, first: p.first, pronoun: p.pronoun, gradient: p.gradient, day: today, when: 'Today', score: 0, status: 'pending', feelings: [], seeAgain: null, hasData: s.privacy.record, seconds: 0, avatar: p.avatar }
     set({ interactions: [it, ...s.interactions], live: { startedAt: Date.now(), interactionId: it.id } })
     nav('/live', { replace: true })
   }
@@ -294,7 +296,7 @@ export function Arrived() {
       <div className="top-actions"><IconBtn icon="chevL" label="Back" onClick={back} /><IconBtn icon="shield" label="Safety" to="/match/safety" /></div>
       <div className="map-sheet">
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}><span style={{ width: 32, height: 32, borderRadius: 16, background: '#c4b5fd', color: '#15121e', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="check" size={18} /></span><h1 style={{ margin: 0, fontSize: 26, fontWeight: 600, letterSpacing: '-.03em' }}>Tang complete!</h1></div>
-        <div style={{ marginTop: 18, display: 'flex', alignItems: 'center', gap: 14, padding: 12, borderRadius: 26, background: 'var(--surface2)' }}><Avatar size={48} gradient={p.gradient} /><b style={{ fontSize: 18, fontWeight: 500 }}>{p.name}</b></div>
+        <div style={{ marginTop: 18, display: 'flex', alignItems: 'center', gap: 14, padding: 12, borderRadius: 26, background: 'var(--surface2)' }}><Avatar size={48} gradient={p.gradient} photo={p.avatar} /><b style={{ fontSize: 18, fontWeight: 500 }}>{p.name}</b></div>
         <p style={{ margin: '18px 0 0', fontSize: 17, fontWeight: 500 }}>You made it to your ting match!</p>
         <p style={{ margin: '4px 0 0', color: 'var(--muted)', fontSize: 15 }}>Enjoy your time with {p.first}!</p>
         <div style={{ marginTop: 'auto', paddingBottom: 48 }}><Btn icon="play" onClick={start}>Start interaction</Btn></div>

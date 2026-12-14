@@ -15,6 +15,7 @@ export type Interaction = {
   seeAgain: boolean | null
   hasData: boolean
   seconds: number
+  avatar?: string
 }
 
 export type State = {
@@ -50,7 +51,7 @@ export type State = {
 }
 
 const seedInteractions = (): Interaction[] => [
-  { id: 'i-carlos', name: 'Carlos Alberto', first: 'Carlos', pronoun: 'he', gradient: ['#f7a588', '#7fd9b5'], day: 4, when: 'Fri', score: 80, status: 'mutual', feelings: ['Warm', 'Curious'], seeAgain: true, hasData: true, seconds: 768 },
+  { id: 'i-carlos', name: 'Carlos Alberto', first: 'Carlos', pronoun: 'he', gradient: ['#f7a588', '#7fd9b5'], day: 4, when: 'Fri', score: 80, status: 'mutual', feelings: ['Warm', 'Curious'], seeAgain: true, hasData: true, seconds: 768, avatar: '/carlos-avatar.jpg' },
   { id: 'i-miguel', name: 'Miguel R.', first: 'Miguel', pronoun: 'he', gradient: ['#7fd9b5', '#b9a6fb'], day: 3, when: 'Thu', score: 64, status: 'pending', feelings: ['Comfortable'], seeAgain: true, hasData: true, seconds: 540 },
   { id: 'i-joao', name: 'João P.', first: 'João', pronoun: 'he', gradient: ['#b9a6fb', '#f7a588'], day: 1, when: 'Tue', score: 52, status: 'ended', feelings: ['Awkward'], seeAgain: false, hasData: true, seconds: 410 },
   { id: 'i-rafael', name: 'Rafael S.', first: 'Rafael', pronoun: 'he', gradient: ['#f7a588', '#e6deff'], day: -1, when: 'Last week', score: 71, status: 'mutual', feelings: ['Electric'], seeAgain: true, hasData: false, seconds: 1220 },
@@ -100,7 +101,12 @@ const KEY = 'ting-prototype-v1'
 function load(): State {
   try {
     const raw = localStorage.getItem(KEY)
-    if (raw) return { ...initialState(), ...JSON.parse(raw) }
+    if (raw) {
+      const st: State = { ...initialState(), ...JSON.parse(raw) }
+      // Older saves predate the Carlos photo.
+      st.interactions = st.interactions.map(i => i.name === 'Carlos Alberto' && !i.avatar ? { ...i, avatar: '/carlos-avatar.jpg' } : i)
+      return st
+    }
   } catch { /* storage unavailable */ }
   return initialState()
 }

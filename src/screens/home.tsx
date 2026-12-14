@@ -73,7 +73,7 @@ const greeting = () => { const h = new Date().getHours(); return h < 5 ? 'Good n
 export function InteractionRow({ i, sub, right }: { i: Interaction; sub: string; right?: React.ReactNode }) {
   return (
     <Link className="item" to={`/summary/score?i=${i.id}`}>
-      <Avatar size={40} gradient={i.gradient} />
+      <Avatar size={40} gradient={i.gradient} photo={i.avatar} />
       <span className="t"><b>{i.name}</b><small>{sub}</small></span>
       {right ?? <Icon name="chevR" size={16} />}
     </Link>
