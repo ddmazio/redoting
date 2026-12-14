@@ -93,7 +93,7 @@ export const initialState = (): State => ({
 export const demoProfile = (): Partial<State> => ({
   signedIn: true, onboarded: true, phone: '999 222 555', firstName: 'Tessa', lastName: 'Silva', username: '@tessa', email: 'tessa.silva@gmail.com',
   birth: { y: '2001', m: '06', d: '10' }, gender: 'Women', lookingFor: ['Men'], preferences: ['Long-term relationship', 'Friendship'],
-  interests: ['Music', 'Coffee', 'Travel', 'Movies', 'Books'], city: 'Lisboa', tingCode: '39145', device: { connected: true, battery: 82 }, consent: true,
+  interests: ['Music', 'Coffee', 'Travel', 'Movies', 'Books'], photos: ['/photos/woman-1.jpg', '/photos/woman-2.jpg'], city: 'Lisboa', tingCode: '39145', device: { connected: true, battery: 82 }, consent: true,
   answers: { body: 1, partner: 0 },
 })
 

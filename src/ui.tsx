@@ -142,11 +142,11 @@ export function Avatar({ size, gradient = ['#b9a6fb', '#efe8ff'], photo, style, 
 
 export function NavBar() {
   const { pathname } = useLocation()
-  const tab = pathname.startsWith('/profile') ? 'profile' : ['/connections', '/search', '/match'].some(x => pathname.startsWith(x)) ? 'matches' : 'home'
+  const tab = pathname.startsWith('/summary') ? 'summary' : ['/connections', '/search', '/match'].some(x => pathname.startsWith(x)) ? 'matches' : 'home'
   const items: { id: string; to: string; icon: IconName; label: string }[] = [
     { id: 'home', to: '/home', icon: 'home', label: 'Home' },
     { id: 'matches', to: '/connections', icon: 'heart', label: 'Connections' },
-    { id: 'profile', to: '/profile', icon: 'user', label: 'My profile' },
+    { id: 'summary', to: '/summary/score', icon: 'activity', label: 'Interaction summary' },
   ]
   return (
     <nav className="navbar" aria-label="Main">

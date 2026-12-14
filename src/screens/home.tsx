@@ -46,7 +46,7 @@ export function BodyQuestion() {
 /* 18 · Partner question */
 export function PartnerQuestion() {
   const { s, set } = useApp()
-  return <Question n={2} label="Question for your match" title={PARTNER_QUESTION.q} hint={PARTNER_QUESTION.hint} options={PARTNER_QUESTION.options} value={s.answers.partner} onPick={i => set({ answers: { ...s.answers, partner: i } })} next="/questions/processing" back="/questions/body" />
+  return <Question n={2} label="Question for your match" title={PARTNER_QUESTION.q} hint={PARTNER_QUESTION.hint} options={PARTNER_QUESTION.options} value={s.answers.partner} onPick={i => set({ answers: { ...s.answers, partner: i } })} next="/home" back="/questions/body" />
 }
 
 /* 19 · Processing */
@@ -86,12 +86,12 @@ export function Home() {
   const { s, set } = useApp()
   const [device, setDevice] = useState(false)
   const recent = s.interactions.filter(i => i.day >= 0).slice(0, 3)
-  const start = () => nav(s.device.connected ? '/search' : '/device')
+  const start = () => nav(s.device.connected ? '/questions/processing' : '/device')
   return (
     <Screen label="Home" glows={[{ x: -120, y: 120, size: 260, color: '#7fd9b5', opacity: 0.25, blur: 130 }, { x: 200, y: -80, size: 320, color: '#b9a6fb', opacity: 0.35, blur: 130 }]}>
       <div className="body" style={{ paddingBottom: 120 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 24 }}>
-          <Avatar size={44} photo={s.photos[0]} />
+          <Link to="/profile" aria-label="My profile" style={{ borderRadius: '50%' }}><Avatar size={44} photo={s.photos[0]} /></Link>
           <div style={{ flex: 1 }}>
             <div style={{ color: 'var(--muted)', fontSize: 13 }}>{greeting()}</div>
             <h1 style={{ margin: 0, fontSize: 22, fontWeight: 600, letterSpacing: '-.01em' }}>Hi, {s.firstName || 'there'}</h1>

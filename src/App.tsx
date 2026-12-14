@@ -3,7 +3,7 @@ import { BrowserRouter, Link, Navigate, Route, Routes, useLocation, useNavigate 
 import { Icon } from './icons'
 import { BodyQuestion, Connections, Disconnected, Home, HoldOn, PartnerQuestion, Processing } from './screens/home'
 import { After, Arrived, Declined, Live, Match, MatchProfile, NobodyNearby, Report, Safety, Searching, Tracking, Waiting } from './screens/match'
-import { Birthday, City, Code, Phone, Connected, Consent, Gender, Interests, LookingFor, Name, Pause, Permissions, Photos, Preferences, SignIn, Splash, TingCode, Trouble } from './screens/onboarding'
+import { Birthday, City, Code, Phone, Connected, Consent, Gender, Interests, LookingFor, Name, Pause, Permissions, Photos, Preferences, SignIn, TingCode, Trouble } from './screens/onboarding'
 import { EditProfile, InterestsPrefs, Language, Notifications, Privacy, Profile } from './screens/profile'
 import { Summary } from './screens/summary'
 import { buzz, demoProfile, StateProvider, useApp } from './state'
@@ -12,10 +12,10 @@ import { buzz, demoProfile, StateProvider, useApp } from './state'
 const FLOWS: { name: string; screens: [string, string, string][] }[] = [
   { name: 'Onboarding', screens: [['01', 'Splash', '/'], ['03', 'Sign In', '/sign-in'], ['53', 'Trouble Signing In', '/trouble'], ['04', 'Phone Number', '/signup/phone'], ['36', 'Verification Code', '/signup/code'], ['05', 'First Name', '/signup/name'], ['06', 'Birthday', '/signup/birthday'], ['07', 'Look at you', '/signup/nice'], ['08', 'Gender', '/signup/gender'], ['09', 'Looking for', '/signup/looking-for'], ['10', 'Preferences', '/signup/preferences'], ['11', 'Add Photos', '/signup/photos'], ['12', 'Interests', '/signup/interests'], ['13', 'Perfect', '/signup/perfect'], ['14', 'City', '/signup/city'], ['15', 'Ting Code', '/signup/ting-code'], ['37', 'Ting Connected', '/signup/connected'], ['38', 'Permissions', '/signup/permissions'], ['39', 'Body Data Consent', '/signup/consent']] },
   { name: 'Questions', screens: [['16', 'Hold on', '/questions'], ['17', 'Body Question', '/questions/body'], ['18', 'Partner Question', '/questions/partner'], ['19', 'Processing', '/questions/processing']] },
-  { name: 'Home & Connections', screens: [['40', 'Home', '/home'], ['45', 'Connections', '/connections'], ['49', 'Ting Disconnected', '/device']] },
+  { name: 'Home & Connections', screens: [['40', 'Home', '/home'], ['45', 'Connections', '/connections'], ['33', 'My Profile', '/profile'], ['49', 'Ting Disconnected', '/device']] },
   { name: 'Match → Meeting', screens: [['28', 'Searching', '/search'], ['48', 'Nobody Nearby', '/search/none'], ['29', 'Match', '/match'], ['41', 'Match Profile', '/match/profile'], ['42', 'Waiting', '/match/waiting'], ['47', 'Match Declined', '/match/declined'], ['30', 'Match Tracking', '/match/tracking'], ['46', 'Safety', '/match/safety'], ['32', 'Report', '/match/report'], ['31', 'Arrived', '/match/arrived'], ['43', 'Interaction Live', '/live'], ['44', 'After the Meeting', '/after']] },
   { name: 'Interaction Summary', screens: [['20', 'Ting Score', '/summary/score?i=i-carlos'], ['21', 'Heartbeat', '/summary/heartbeat?i=i-carlos'], ['22', 'Body Temperature', '/summary/temperature?i=i-carlos'], ['23', 'Posture', '/summary/posture?i=i-carlos'], ['24', 'Empty states', '/summary/score?d=0']] },
-  { name: 'Profile & Settings', screens: [['33', 'My Profile', '/profile'], ['34', 'Edit Profile', '/profile/edit'], ['52', 'Interests & Preferences', '/profile/preferences'], ['35', 'Language', '/profile/language'], ['51', 'Notifications', '/profile/notifications'], ['50', 'Privacy & Data', '/profile/privacy']] },
+  { name: 'Profile & Settings', screens: [['34', 'Edit Profile', '/profile/edit'], ['52', 'Interests & Preferences', '/profile/preferences'], ['35', 'Language', '/profile/language'], ['51', 'Notifications', '/profile/notifications'], ['50', 'Privacy & Data', '/profile/privacy']] },
 ]
 
 function useFramed() {
@@ -91,8 +91,8 @@ function DeviceFrame() {
     <div className={`device ${framed ? 'framed' : ''}`} style={shake ? { animation: 'shake .12s linear 5' } : undefined}>
       <div className="island" />
       <Banner />
-      <Routes location={loc} key={loc.pathname}>
-        <Route path="/" element={<Splash />} />
+      <Routes location={loc} key={loc.pathname === '/' ? '/sign-in' : loc.pathname}>
+        <Route path="/" element={<SignIn intro />} />
         <Route path="/sign-in" element={<SignIn />} />
         <Route path="/trouble" element={<Trouble />} />
         <Route path="/signup/phone" element={<Phone />} />

@@ -11,37 +11,34 @@ const dashedGlows = [
   { x: -120, y: -80, size: 420, color: '#8fe3c3', opacity: 0.55, blur: 140 },
 ]
 
-/* 01 + 02 · Splash */
-export function Splash() {
+/* 01 + 02 + 03 · Splash → Sign In
+   One component for both routes so the hand-off is seamless: the splash glows
+   zoom out into the orb, then the sign-in actions fade in. */
+export function SignIn({ intro }: { intro?: boolean }) {
   const nav = useNavigate()
-  const { s } = useApp()
-  const [logo, setLogo] = useState(false)
-  useTimeout(() => setLogo(true), 1100)
-  useTimeout(() => nav(s.onboarded && s.signedIn ? '/home' : '/sign-in', { replace: true }), 2600)
-  return (
-    <Screen dark label="ting" glows={dashedGlows}>
-      <div className="body center" style={{ alignItems: 'center' }}>
-        <h1 className="wordmark" style={{ fontSize: 72, margin: 0, opacity: logo ? 1 : 0, transform: logo ? 'none' : 'scale(.96)', transition: 'opacity .8s ease, transform .8s ease' }}>ting</h1>
-      </div>
-    </Screen>
-  )
-}
-
-/* 03 · Sign In */
-export function SignIn() {
-  const nav = useNavigate()
-  const { set } = useApp()
+  const { s, set } = useApp()
+  // 0 glows only · 1 wordmark · 2 zoom out into the orb · 3 sign-in ready
+  const [phase, setPhase] = useState(intro ? 0 : 3)
+  const returning = intro && s.onboarded && s.signedIn
+  useTimeout(() => setPhase(p => Math.max(p, 1)), intro ? 900 : null)
+  useTimeout(() => { if (returning) nav('/home', { replace: true }); else setPhase(p => Math.max(p, 2)) }, intro ? 2100 : null)
+  useTimeout(() => { setPhase(3); nav('/sign-in', { replace: true }) }, intro && !returning ? 3400 : null)
   const go = (email: string) => { set({ signedIn: false, email }); nav('/signup/phone') }
+  const fade = (on: boolean, delay = 0): React.CSSProperties => ({ opacity: on ? 1 : 0, transition: `opacity .7s ease ${delay}ms`, pointerEvents: on ? undefined : 'none' })
   return (
-    <Screen dark label="Sign in" glows={[{ x: 40, y: 60, size: 300, color: '#8fe3c3', opacity: 0.25 }]}>
-      <div className="body center-stack" style={{ paddingTop: 96 }}>
-        <Orb size={210} tone="night" dark />
-        <h1 className="wordmark" style={{ fontSize: 64, margin: '40px 0 0' }}>ting</h1>
-        <p style={{ margin: 'auto 0 0', maxWidth: 300, color: '#6c6684', fontSize: 12, lineHeight: '17px' }}>
+    <Screen dark label={phase < 3 ? 'ting' : 'Sign in'} className={intro ? '' : 'no-enter'}>
+      <div style={fade(phase < 2)}>{dashedGlows.map((g, i) => <Glow key={i} {...g} />)}</div>
+      <div style={fade(phase >= 2)}><Glow x={40} y={60} size={300} color="#8fe3c3" opacity={0.25} /></div>
+      <div className="body center-stack" style={{ paddingTop: 96, overflow: 'visible' }}>
+        <div style={{ transform: phase >= 2 ? 'scale(1)' : 'scale(4.6)', opacity: phase >= 2 ? 1 : 0, transition: 'transform 1.3s cubic-bezier(.16,.84,.24,1), opacity .9s ease', willChange: 'transform' }}>
+          <Orb size={210} tone="night" dark />
+        </div>
+        <h1 className="wordmark" style={{ fontSize: 64, margin: '40px 0 0', opacity: phase >= 1 ? 1 : 0, transform: phase === 1 ? 'scale(1.12)' : 'scale(1)', transition: 'opacity .8s ease, transform 1.3s cubic-bezier(.16,.84,.24,1)' }}>ting</h1>
+        <p style={{ margin: 'auto 0 0', maxWidth: 300, color: '#6c6684', fontSize: 12, lineHeight: '17px', ...fade(phase >= 3, 150) }}>
           By tapping Sign in, you agree to our <a href="#terms">Terms</a>. Learn how we process your data in our <a href="#privacy">Privacy Policy</a> and <a href="#cookies">Cookies Policy</a>.
         </p>
       </div>
-      <div className="foot">
+      <div className="foot" style={fade(phase >= 3)} aria-hidden={phase < 3}>
         <Btn variant="secondary" icon="facebook" onClick={() => go('')}>Sign in with Facebook</Btn>
         <Btn variant="secondary" icon="mail" onClick={() => go('')}>Sign in with Gmail</Btn>
         <Link to="/trouble" className="link" style={{ alignSelf: 'center', color: '#a39db8', fontSize: 14, marginTop: 10, textDecoration: 'none' }}>Trouble signing in?</Link>
@@ -291,7 +288,9 @@ async function toDataUrl(file: File, max = 640): Promise<string> {
 export function Photos({ edit }: { edit?: boolean }) {
   const nav = useNavigate()
   const { s, set } = useApp()
-  const [p, setP] = useState<string[]>(s.photos)
+  const preset = s.gender === 'Women' ? 'woman' : s.gender === 'Men' ? 'man' : null
+  // Example photos, picked from the gender chosen a few steps before (the person can swap them).
+  const [p, setP] = useState<string[]>(s.photos.length || edit || !preset ? s.photos : [`/photos/${preset}-1.jpg`, `/photos/${preset}-2.jpg`])
   const [err, setErr] = useState<string | null>(null)
   const pick = useRef<HTMLInputElement>(null)
   const cam = useRef<HTMLInputElement>(null)

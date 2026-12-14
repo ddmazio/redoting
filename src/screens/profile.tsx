@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { GENDERS, INTERESTS, LANGUAGES, LOOKING_FOR } from '../data'
 import { Icon, type IconName } from '../icons'
 import { useApp } from '../state'
-import { Avatar, Btn, Chips, IconBtn, NavBar, Screen, Sheet, Toggle, TopBar, useBack, useToast } from '../ui'
+import { Avatar, Btn, Chips, IconBtn, Screen, Sheet, Toggle, TopBar, useBack, useToast } from '../ui'
 
 /* 33 · My Profile */
 export function Profile() {
@@ -21,7 +21,7 @@ export function Profile() {
   ]
   return (
     <Screen label="My profile" glows={[{ x: -80, y: 40, size: 320, color: '#b9a6fb', opacity: 0.14 }]}>
-      <div className="body" style={{ paddingBottom: 120 }}>
+      <div className="body">
         <TopBar back={back} title="My Profile" right={<IconBtn icon="sliders" label="Interests and preferences" to="/profile/preferences" />} compact />
         <div className="card" style={{ position: 'relative', overflow: 'hidden', borderRadius: 36, padding: '40px 20px 38px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
           <i className="glow" style={{ left: -60, top: -80, width: 240, height: 240, background: 'radial-gradient(closest-side,#b9a6fb,transparent)', opacity: 0.5 }} />
@@ -43,8 +43,6 @@ export function Profile() {
           <button type="button" className="item" onClick={() => setOut(true)}><span className="ic sm" style={{ background: 'rgba(247,165,136,.16)', color: '#e2704b' }}><Icon name="logout" size={18} /></span><span className="t"><b style={{ color: '#d0623f' }}>Log Out</b></span><Icon name="chevR" size={16} /></button>
         </div>
       </div>
-      <div className="fade-bottom" />
-      <div className="navbar-float"><NavBar /></div>
       <Sheet open={out} onClose={() => setOut(false)} label="Log out?">
         <h2>Log out of ting?</h2>
         <p>Your ting stays paired. You’ll need a code sent to your phone to sign back in.</p>
