@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Icon, StatusIndicators, type IconName } from './icons'
+import { useApp } from './state'
 
 export function useBack(fallback: string) {
   const nav = useNavigate()
@@ -142,10 +143,11 @@ export function Avatar({ size, gradient = ['#b9a6fb', '#efe8ff'], photo, style, 
 
 export function NavBar() {
   const { pathname } = useLocation()
+  const { s } = useApp()
   const tab = pathname.startsWith('/summary') ? 'summary' : ['/connections', '/search', '/match'].some(x => pathname.startsWith(x)) ? 'matches' : 'home'
   const items: { id: string; to: string; icon: IconName; label: string }[] = [
     { id: 'home', to: '/home', icon: 'home', label: 'Home' },
-    { id: 'matches', to: '/connections', icon: 'heart', label: 'Connections' },
+    { id: 'matches', to: s.device.connected ? '/search' : '/device', icon: 'heart', label: 'Find a match' },
     { id: 'summary', to: '/summary/score', icon: 'activity', label: 'Interaction summary' },
   ]
   return (
