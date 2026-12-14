@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { RealMap } from '../map'
 import { useNavigate } from 'react-router-dom'
 import { FEELINGS, PARTNER_QUESTION, PEOPLE } from '../data'
 import { Icon } from '../icons'
@@ -199,63 +200,17 @@ export function Declined() {
   )
 }
 
-/* Map shared by tracking, arrival and safety */
-const ROUTE = 'M100 520 L100 470 C110 410 150 360 200 330 C250 300 285 250 300 206'
-function MapView({ progress = 0, arrived }: { progress?: number; arrived?: boolean }) {
-  const ref = useRef<SVGPathElement>(null)
-  const [pt, setPt] = useState({ x: 100, y: 470 })
-  const p = useCurrent()
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const len = el.getTotalLength()
-    const start = 50
-    const at = arrived ? len - 58 : start + (len - start - 22) * progress
-    const q = el.getPointAtLength(at)
-    setPt({ x: q.x, y: q.y })
-  }, [progress, arrived])
-  return (
-    <div className="map" aria-hidden="true">
-      <svg className="streets" width="402" height="560" viewBox="0 0 402 560">
-        <rect x="292" y="120" width="92" height="70" rx="8" fill="#2a2340" />
-        <rect x="20" y="20" width="70" height="90" rx="8" fill="#2a2340" />
-        <rect x="170" y="420" width="90" height="70" rx="8" fill="#211c30" />
-        <g stroke="#332c47" strokeWidth="11" fill="none" strokeLinecap="round">
-          <path d="M-20 150 L430 110" /><path d="M-20 400 L430 330" /><path d="M140 -20 L210 600" /><path d="M330 -20 L260 600" /><path d="M-20 560 L200 250 L430 40" />
-        </g>
-        <g stroke="#221d30" strokeWidth="5" fill="none"><path d="M-10 260 L420 220" /><path d="M60 -10 L90 570" /><path d="M-10 480 L420 450" /><path d="M380 -10 L400 570" /></g>
-        <path d={ROUTE} stroke="#c4b5fd" strokeWidth="18" fill="none" opacity=".35" style={{ filter: 'blur(14px)' }} />
-        <path ref={ref} d={ROUTE} stroke="#c4b5fd" strokeWidth="7" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M70 560 L100 520" stroke="#c4b5fd" strokeOpacity=".35" strokeWidth="7" strokeLinecap="round" />
-      </svg>
-      <span className="lbl" style={{ left: 118, top: 120 }}>UNION</span>
-      <span className="lbl" style={{ left: 150, top: 430 }}>STREET</span>
-      <span className="lbl" style={{ left: 262, top: 300 }}>LOWER VAILSBURG</span>
-      <Avatar size={52} gradient={p.gradient} photo={p.avatar} className="pin-avatar" style={{ left: 300, top: 180, position: 'absolute' }} />
-      <span className="pin-label" style={{ left: 303, top: 212 }}>{p.first}</span>
-      <span className="me" style={{ left: pt.x, top: pt.y }}><Icon name="nav" size={20} /></span>
-    </div>
-  )
-}
-
 /* 30 · Match Tracking */
 export function Tracking() {
   const nav = useNavigate()
   const back = useBack('/home')
   const p = useCurrent()
-  const [t, setT] = useState(0)
+  const [mins, setMins] = useState(7)
   const [confirmEnd, setConfirmEnd] = useState(false)
-  const DURATION = 10
-  useEffect(() => {
-    if (confirmEnd) return
-    if (t >= DURATION) { buzz(300); nav('/match/arrived', { replace: true }); return }
-    const id = window.setTimeout(() => setT(x => x + 1), 1000)
-    return () => window.clearTimeout(id)
-  }, [t, nav, confirmEnd])
-  const mins = Math.max(1, Math.ceil(7 * (1 - t / DURATION)))
+  useTimeout(() => { if (!confirmEnd) { buzz(300); nav('/match/arrived', { replace: true }) } }, confirmEnd ? null : 12000, [confirmEnd])
   return (
     <Screen dark label="Match tracking">
-      <MapView progress={t / DURATION} />
+      <RealMap avatar={p.avatar} name={p.first} onMinutes={setMins} />
       <div className="top-actions"><IconBtn icon="chevL" label="Back" onClick={back} /><IconBtn icon="shield" label="Safety" to="/match/safety" /></div>
       <div className="map-sheet">
         <h1 style={{ margin: 0, fontSize: 26, fontWeight: 600, letterSpacing: '-.03em' }}>Match Tracking</h1>
@@ -292,7 +247,7 @@ export function Arrived() {
   }
   return (
     <Screen dark label="You found each other">
-      <MapView arrived />
+      <RealMap avatar={p.avatar} name={p.first} arrived />
       <div className="top-actions"><IconBtn icon="chevL" label="Back" onClick={back} /><IconBtn icon="shield" label="Safety" to="/match/safety" /></div>
       <div className="map-sheet">
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}><span style={{ width: 32, height: 32, borderRadius: 16, background: '#c4b5fd', color: '#15121e', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="check" size={18} /></span><h1 style={{ margin: 0, fontSize: 26, fontWeight: 600, letterSpacing: '-.03em' }}>Tang complete!</h1></div>
@@ -324,7 +279,7 @@ export function Safety() {
   ]
   return (
     <Screen dark label="Safety">
-      <MapView progress={0.3} />
+      <RealMap avatar={p.avatar} name={p.first} />
       <div className="top-actions"><IconBtn icon="chevL" label="Back" onClick={back} /></div>
       <div className="scrim" onClick={back} />
       <div className="sheet" role="dialog" aria-modal="true" aria-label="Safety" style={{ background: '#1f1b2b', padding: '32px 24px 48px' }}>
