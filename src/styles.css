@@ -346,7 +346,7 @@ textarea.area:focus { border-color: var(--input-border); }
 /* Real map (Leaflet) */
 .map.real { left: 0; right: 0; width: auto; margin: 0; top: 0; height: 520px; background: #1a1625; z-index: 0; }
 .map.real .leaflet-tile-pane { opacity: 0; transition: opacity .5s; }
-.map.real.ready .leaflet-tile-pane { opacity: 1; filter: saturate(.6) hue-rotate(-12deg) brightness(1.05); }
+.map.real.ready .leaflet-tile-pane { opacity: 1; filter: invert(1) hue-rotate(200deg) saturate(.35) brightness(.78) contrast(.92); }
 .map.real .leaflet-control-attribution { margin-bottom: 76px !important; background: rgba(21, 18, 30, .7); color: #8a84a3; font: 10px/1.4 var(--font); padding: 2px 8px; border-radius: 8px 0 0 8px; }
 .map.real .leaflet-control-attribution a { color: #b9b3cf; }
 .map-pin { background: none; border: 0; }

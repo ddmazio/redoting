@@ -42,7 +42,7 @@ const meIcon = L.divIcon({
   html: '<span class="map-me"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 11L22 2L13 21L11 13L3 11Z" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>',
 })
 
-/** Real street map (CARTO dark basemap over OpenStreetMap) with the walking route to the match. */
+/** Real street map (OpenStreetMap, darkened with CSS) with the walking route to the match. */
 export function RealMap({ avatar, name, arrived, onMinutes }: { avatar?: string; name: string; arrived?: boolean; onMinutes?: (m: number) => void }) {
   const el = useRef<HTMLDivElement>(null)
   const [ready, setReady] = useState(false)
@@ -50,9 +50,10 @@ export function RealMap({ avatar, name, arrived, onMinutes }: { avatar?: string;
     if (!el.current) return
     const map = L.map(el.current, { zoomControl: false, attributionControl: true, scrollWheelZoom: false })
     map.attributionControl.setPrefix(false)
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-      maxZoom: 20, subdomains: 'abcd',
-      attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>',
+    // OpenStreetMap tiles need no key; CSS turns them into a dark map that matches the app.
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     }).addTo(map)
     map.fitBounds(L.latLngBounds([START, END]), { paddingTopLeft: [70, 120], paddingBottomRight: [70, 170] })
     let alive = true
@@ -61,7 +62,7 @@ export function RealMap({ avatar, name, arrived, onMinutes }: { avatar?: string;
       L.polyline(pts, { color: '#c4b5fd', weight: 18, opacity: 0.25, lineCap: 'round', lineJoin: 'round' }).addTo(map)
       L.polyline(pts, { color: '#c4b5fd', weight: 6, opacity: 1, lineCap: 'round', lineJoin: 'round' }).addTo(map)
       L.marker(END, { icon: avatarIcon(avatar, name), keyboard: false, interactive: false }).addTo(map)
-      const mePos = arrived ? pts[Math.max(0, pts.length - 3)] : START
+      const mePos = arrived ? pts[Math.floor(pts.length * 0.72)] : START
       L.marker(mePos, { icon: meIcon, keyboard: false, interactive: false }).addTo(map)
       map.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [60, 120], paddingBottomRight: [60, 100], maxZoom: 18 })
       onMinutes?.(Math.max(1, Math.round(meters / 80)))
