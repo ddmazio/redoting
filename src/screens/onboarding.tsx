@@ -477,7 +477,7 @@ export function Consent() {
       <div className="foot"><Btn disabled={!ok} onClick={() => { set({ consent: true, signedIn: true, onboarded: true }); nav('/questions') }}>I agree</Btn></div>
       <Sheet open={policy} onClose={() => setPolicy(false)} label="Biometric Data Policy">
         <h2>Biometric Data Policy</h2>
-        <p>Your ting records heart rate, skin temperature and posture only while an interaction is running. The data stays encrypted on your phone and in your account, is never shown to the person you meet, and is used only to build your private summary. You can turn recording off, export or delete everything in Privacy & Data at any time.</p>
+        <p>Your ting records heart rate, skin temperature and posture only while an interaction is running. The data stays encrypted on your phone, is never shown to the person you meet, and is used only to build your private summary. You can turn recording off, export or delete everything in Privacy & Data at any time.</p>
         <div className="btns"><Btn onClick={() => { setOk(true); setPolicy(false) }}>I agree</Btn><Btn variant="outline" onClick={() => setPolicy(false)}>Close</Btn></div>
       </Sheet>
     </Screen>
