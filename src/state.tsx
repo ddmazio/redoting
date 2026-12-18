@@ -93,7 +93,7 @@ export const initialState = (): State => ({
 export const demoProfile = (): Partial<State> => ({
   signedIn: true, onboarded: true, phone: '999 222 555', firstName: 'Tessa', lastName: 'Silva', username: '@tessa', email: 'tessa.silva@gmail.com',
   birth: { y: '2001', m: '06', d: '10' }, gender: 'Women', lookingFor: ['Men'], preferences: ['Long-term relationship', 'Friendship'],
-  interests: ['Music', 'Coffee', 'Travel', 'Movies', 'Books'], photos: ['/photos/woman-1.jpg', '/photos/woman-2.jpg'], city: 'Lisboa', tingCode: '39145', device: { connected: true, battery: 82 }, consent: true,
+  interests: ['Music', 'Coffee', 'Travel', 'Movies', 'Books'], photos: ['/photos/woman-1.jpg'], city: 'Lisboa', tingCode: '39145', device: { connected: true, battery: 82 }, consent: true,
   answers: { body: 1, partner: 0 },
 })
 
@@ -105,6 +105,8 @@ function load(): State {
       const st: State = { ...initialState(), ...JSON.parse(raw) }
       // Older saves predate the Carlos photo.
       st.interactions = st.interactions.map(i => i.name === 'Carlos Alberto' && !i.avatar ? { ...i, avatar: '/carlos-avatar.jpg' } : i)
+      // Older saves could hold two photos.
+      st.photos = st.photos.slice(0, 1)
       return st
     }
   } catch { /* storage unavailable */ }
@@ -119,6 +121,7 @@ type Ctx = {
   reset: () => void
   banner: Banner
   notify: (b: NonNullable<Banner>, ms?: number) => void
+  dismiss: () => void
   person: (id: string | null) => (typeof PEOPLE)[number] | undefined
 }
 const C = createContext<Ctx | null>(null)
@@ -139,9 +142,10 @@ export function StateProvider({ children }: { children: React.ReactNode }) {
     window.clearTimeout(timer.current)
     timer.current = window.setTimeout(() => setBanner(null), ms)
   }, [])
+  const dismiss = useCallback(() => { window.clearTimeout(timer.current); setBanner(null) }, [])
   const person = useCallback((id: string | null) => PEOPLE.find(p => p.id === id), [])
 
-  const value = useMemo(() => ({ s, set, reset, banner, notify, person }), [s, set, reset, banner, notify, person])
+  const value = useMemo(() => ({ s, set, reset, banner, notify, dismiss, person }), [s, set, reset, banner, notify, dismiss, person])
   return <C.Provider value={value}>{children}</C.Provider>
 }
 

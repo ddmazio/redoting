@@ -27,7 +27,7 @@ export function Profile() {
           <i className="glow" style={{ left: -60, top: -80, width: 240, height: 240, background: 'radial-gradient(closest-side,#b9a6fb,transparent)', opacity: 0.5 }} />
           <i className="glow" style={{ left: 220, top: 120, width: 220, height: 220, background: 'radial-gradient(closest-side,#7fd9b5,transparent)', opacity: 0.45 }} />
           <i className="glow" style={{ left: 260, top: -90, width: 160, height: 160, background: 'radial-gradient(closest-side,#f7a588,transparent)', opacity: 0.35 }} />
-          <Link to="/profile/photos" style={{ position: 'relative' }} aria-label="Change profile photos">
+          <Link to="/profile/photos" style={{ position: 'relative' }} aria-label="Change profile photo">
             <Avatar size={96} photo={s.photos[0]} />
             <span style={{ position: 'absolute', right: -2, bottom: 0, width: 32, height: 32, borderRadius: 16, background: '#b9a6fb', border: '3px solid #f3eee6', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: '#1e1a2b' }}><Icon name="camera" size={16} /></span>
           </Link>
@@ -76,7 +76,7 @@ export function EditProfile() {
       <form className="body" onSubmit={e => { e.preventDefault(); if (ok) save() }}>
         <TopBar back={back} title="Edit Profile" compact />
         <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 22 }}>
-          <Link to="/profile/photos" style={{ position: 'relative' }} aria-label="Change profile photos">
+          <Link to="/profile/photos" style={{ position: 'relative' }} aria-label="Change profile photo">
             <Avatar size={104} photo={s.photos[0]} />
             <span style={{ position: 'absolute', right: -2, bottom: 0, width: 34, height: 34, borderRadius: 17, background: '#b9a6fb', border: '3px solid #f3eee6', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: '#1e1a2b' }}><Icon name="pencil" size={16} /></span>
           </Link>

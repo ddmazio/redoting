@@ -10,13 +10,22 @@ import { buzz, demoProfile, StateProvider, useApp } from './state'
 
 /** Figma frame number → route, used by the screen index beside the phone. */
 const FLOWS: { name: string; screens: [string, string, string][] }[] = [
-  { name: 'Onboarding', screens: [['01', 'Splash', '/'], ['03', 'Sign In', '/sign-in'], ['53', 'Trouble Signing In', '/trouble'], ['04', 'Phone Number', '/signup/phone'], ['36', 'Verification Code', '/signup/code'], ['05', 'First Name', '/signup/name'], ['06', 'Birthday', '/signup/birthday'], ['07', 'Look at you', '/signup/nice'], ['08', 'Gender', '/signup/gender'], ['09', 'Looking for', '/signup/looking-for'], ['10', 'Preferences', '/signup/preferences'], ['11', 'Add Photos', '/signup/photos'], ['12', 'Interests', '/signup/interests'], ['13', 'Perfect', '/signup/perfect'], ['14', 'City', '/signup/city'], ['15', 'Ting Code', '/signup/ting-code'], ['37', 'Ting Connected', '/signup/connected'], ['38', 'Permissions', '/signup/permissions'], ['39', 'Body Data Consent', '/signup/consent']] },
+  { name: 'Onboarding', screens: [['01', 'Splash', '/'], ['03', 'Sign In', '/sign-in'], ['53', 'Trouble Signing In', '/trouble'], ['04', 'Phone Number', '/signup/phone'], ['36', 'Verification Code', '/signup/code'], ['05', 'First Name', '/signup/name'], ['06', 'Birthday', '/signup/birthday'], ['07', 'Look at you', '/signup/nice'], ['08', 'Gender', '/signup/gender'], ['09', 'Looking for', '/signup/looking-for'], ['10', 'Preferences', '/signup/preferences'], ['11', 'Add a Photo', '/signup/photos'], ['12', 'Interests', '/signup/interests'], ['13', 'Perfect', '/signup/perfect'], ['14', 'City', '/signup/city'], ['15', 'Ting Code', '/signup/ting-code'], ['37', 'Ting Connected', '/signup/connected'], ['38', 'Permissions', '/signup/permissions'], ['39', 'Body Data Consent', '/signup/consent']] },
   { name: 'Questions', screens: [['16', 'Hold on', '/questions'], ['17', 'Body Question', '/questions/body'], ['18', 'Partner Question', '/questions/partner'], ['19', 'Processing', '/questions/processing']] },
   { name: 'Home & Connections', screens: [['40', 'Home', '/home'], ['45', 'Connections', '/connections'], ['33', 'My Profile', '/profile'], ['49', 'Ting Disconnected', '/device']] },
   { name: 'Match → Meeting', screens: [['28', 'Searching', '/search'], ['48', 'Nobody Nearby', '/search/none'], ['29', 'Match', '/match'], ['41', 'Match Profile', '/match/profile'], ['42', 'Waiting', '/match/waiting'], ['47', 'Match Declined', '/match/declined'], ['30', 'Match Tracking', '/match/tracking'], ['46', 'Safety', '/match/safety'], ['32', 'Report', '/match/report'], ['31', 'Arrived', '/match/arrived'], ['43', 'Interaction Live', '/live'], ['44', 'After the Meeting', '/after']] },
   { name: 'Interaction Summary', screens: [['20', 'Ting Score', '/summary/score?i=i-carlos'], ['21', 'Heartbeat', '/summary/heartbeat?i=i-carlos'], ['22', 'Body Temperature', '/summary/temperature?i=i-carlos'], ['23', 'Posture', '/summary/posture?i=i-carlos'], ['24', 'Empty states', '/summary/score?d=0']] },
   { name: 'Profile & Settings', screens: [['34', 'Edit Profile', '/profile/edit'], ['52', 'Interests & Preferences', '/profile/preferences'], ['35', 'Language', '/profile/language'], ['51', 'Notifications', '/profile/notifications'], ['50', 'Privacy & Data', '/profile/privacy']] },
 ]
+
+/** ?rec in the address hides everything but the screen; ?rec=off brings the panel back. Kept for the tab. */
+const REC = (() => {
+  const q = new URLSearchParams(window.location.search).get('rec')
+  try {
+    if (q !== null) sessionStorage.setItem('ting-rec', q === 'off' ? '' : '1')
+    return !!sessionStorage.getItem('ting-rec')
+  } catch { return q !== null && q !== 'off' }
+})()
 
 function useFramed() {
   const q = '(min-width: 761px) and (min-height: 600px)'
@@ -60,9 +69,9 @@ function Panel() {
 }
 
 function Banner() {
-  const { banner } = useApp()
+  const { banner, dismiss } = useApp()
   if (!banner) return null
-  const fill = () => window.dispatchEvent(new Event('ting:fill-code'))
+  const fill = () => { window.dispatchEvent(new Event('ting:fill-code')); dismiss() }
   return (
     <button type="button" className="banner" role="status" onClick={fill}>
       <span className="app" style={banner.app === 'Messages' ? { background: '#34c759' } : undefined}>{banner.app === 'Messages' ? <Icon name="message" size={20} /> : 'ting'}</span>
@@ -82,14 +91,13 @@ function DeviceFrame() {
   }, [])
   const [k, setK] = useState(1)
   useEffect(() => {
-    const f = () => setK(Math.min(1, (window.innerHeight - 48) / 874))
+    const f = () => setK(Math.min(1, (window.innerHeight - (REC ? 0 : 64)) / 874))
     f(); window.addEventListener('resize', f)
     return () => window.removeEventListener('resize', f)
   }, [])
   return (
     <div className="device-wrap" style={{ ['--k' as string]: framed ? k : 1 }}>
     <div className={`device ${framed ? 'framed' : ''}`} style={shake ? { animation: 'shake .12s linear 5' } : undefined}>
-      <div className="island" />
       <Banner />
       <Routes location={loc} key={loc.pathname === '/' ? '/sign-in' : loc.pathname}>
         <Route path="/" element={<SignIn intro />} />
@@ -152,10 +160,9 @@ export default function App() {
   return (
     <StateProvider>
       <BrowserRouter>
-        <div className="shell">
-          {framed && <div className="shell-bg" />}
+        <div className={`shell ${REC ? 'rec' : ''}`}>
           <DeviceFrame />
-          {framed && <Panel />}
+          {framed && !REC && <Panel />}
         </div>
       </BrowserRouter>
     </StateProvider>

@@ -205,12 +205,12 @@ export function Tracking() {
   const nav = useNavigate()
   const back = useBack('/home')
   const p = useCurrent()
-  const [mins, setMins] = useState(7)
+  const [mins, setMins] = useState(1)
   const [confirmEnd, setConfirmEnd] = useState(false)
   useTimeout(() => { if (!confirmEnd) { buzz(300); nav('/match/arrived', { replace: true }) } }, confirmEnd ? null : 12000, [confirmEnd])
   return (
     <Screen dark label="Match tracking">
-      <RealMap avatar={p.avatar} name={p.first} onMinutes={setMins} />
+      <RealMap avatar={p.avatar} name={p.first} distance={p.distance} onMinutes={setMins} />
       <div className="top-actions"><IconBtn icon="chevL" label="Back" onClick={back} /><IconBtn icon="shield" label="Safety" to="/match/safety" /></div>
       <div className="map-sheet">
         <h1 style={{ margin: 0, fontSize: 26, fontWeight: 600, letterSpacing: '-.03em' }}>Match Tracking</h1>
@@ -247,7 +247,7 @@ export function Arrived() {
   }
   return (
     <Screen dark label="You found each other">
-      <RealMap avatar={p.avatar} name={p.first} arrived />
+      <RealMap avatar={p.avatar} name={p.first} distance={p.distance} arrived />
       <div className="top-actions"><IconBtn icon="chevL" label="Back" onClick={back} /><IconBtn icon="shield" label="Safety" to="/match/safety" /></div>
       <div className="map-sheet">
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}><span style={{ width: 32, height: 32, borderRadius: 16, background: '#c4b5fd', color: '#15121e', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="check" size={18} /></span><h1 style={{ margin: 0, fontSize: 26, fontWeight: 600, letterSpacing: '-.03em' }}>Tang complete!</h1></div>
@@ -279,7 +279,7 @@ export function Safety() {
   ]
   return (
     <Screen dark label="Safety">
-      <RealMap avatar={p.avatar} name={p.first} />
+      <RealMap avatar={p.avatar} name={p.first} distance={p.distance} />
       <div className="top-actions"><IconBtn icon="chevL" label="Back" onClick={back} /></div>
       <div className="scrim" onClick={back} />
       <div className="sheet" role="dialog" aria-modal="true" aria-label="Safety" style={{ background: '#1f1b2b', padding: '32px 24px 48px' }}>

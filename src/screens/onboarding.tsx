@@ -284,13 +284,13 @@ async function toDataUrl(file: File, max = 640): Promise<string> {
   } finally { URL.revokeObjectURL(url) }
 }
 
-/* 11 · Add Photos */
+/* 11 · Add a Photo. One photo only: the match sees how you look now, not a gallery. */
 export function Photos({ edit }: { edit?: boolean }) {
   const nav = useNavigate()
   const { s, set } = useApp()
   const preset = s.gender === 'Women' ? 'woman' : s.gender === 'Men' ? 'man' : null
-  // Example photos, picked from the gender chosen a few steps before (the person can swap them).
-  const [p, setP] = useState<string[]>(s.photos.length || edit || !preset ? s.photos : [`/photos/${preset}-1.jpg`, `/photos/${preset}-2.jpg`])
+  // Example photo, picked from the gender chosen a few steps before (the person can swap it).
+  const [p, setP] = useState<string[]>(s.photos.length || edit || !preset ? s.photos.slice(0, 1) : [`/photos/${preset}-1.jpg`])
   const [err, setErr] = useState<string | null>(null)
   const pick = useRef<HTMLInputElement>(null)
   const cam = useRef<HTMLInputElement>(null)
@@ -298,30 +298,29 @@ export function Photos({ edit }: { edit?: boolean }) {
     if (!files) return
     setErr(null)
     try {
-      const next = [...p]
-      for (const f of Array.from(files)) { if (next.length >= 2) break; if (!f.type.startsWith('image/')) { setErr('That file isn’t a photo.'); continue } next.push(await toDataUrl(f)) }
-      setP(next)
+      const f = files[0]
+      if (!f) return
+      if (!f.type.startsWith('image/')) return setErr('That file isn’t a photo.')
+      setP([await toDataUrl(f)])
     } catch { setErr('We couldn’t read that photo. Try another one.') }
   }
-  const slot = (i: number) => p[i]
-    ? <div className="photo-tile" key={i}><img src={p[i]} alt={`Photo ${i + 1}`} /><button type="button" className="rm" aria-label={`Remove photo ${i + 1}`} onClick={() => setP(p.filter((_, k) => k !== i))}><Icon name="x" size={16} /></button></div>
-    : i === p.length
-      ? <button type="button" className="photo-tile upload" key={i} onClick={() => pick.current?.click()}>
+  const tile = p[0]
+    ? <div className="photo-tile"><img src={p[0]} alt="Your photo" /><button type="button" className="rm" aria-label="Remove photo" onClick={() => setP([])}><Icon name="x" size={16} /></button></div>
+    : <button type="button" className="photo-tile upload" onClick={() => pick.current?.click()}>
           <Glow x={60} y={-60} size={140} color="#e6deff" opacity={0.8} blur={40} />
           <Glow x={-40} y={90} size={170} color="#b9a6fb" opacity={0.9} blur={40} />
           <Glow x={90} y={140} size={120} color="#7fd9b5" opacity={0.5} blur={40} />
           <span style={{ position: 'relative', width: 52, height: 52, borderRadius: 26, background: 'rgba(246,242,234,.85)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="upload" size={22} /></span>
           <b style={{ position: 'relative', fontSize: 15, fontWeight: 600 }}>Select file</b>
-        </button>
-      : <div className="photo-tile empty" key={i}><Icon name="plus" size={24} /><span>{i + 1} of 2</span></div>
+      </button>
   return (
-    <Step label="Add photos" back={edit ? '/profile/edit' : '/signup/preferences'} progress={edit ? undefined : 0.56} title="Add photos" sub="Add 2 photos to continue." cta={edit ? 'Save changes' : 'Continue'} canGo={p.length === 2}
+    <Step label="Add a photo" back={edit ? '/profile/edit' : '/signup/preferences'} progress={edit ? undefined : 0.56} title="Add a photo" sub="Add 1 photo to continue." cta={edit ? 'Save changes' : 'Continue'} canGo={p.length === 1}
       onNext={() => { set({ photos: p }); edit ? nav(-1) : nav('/signup/interests') }} error={err}>
-      <div className="row" style={{ gap: 12, marginTop: -28 }}>{[0, 1].map(slot)}</div>
-      <input ref={pick} type="file" accept="image/*" multiple hidden onChange={e => { add(e.target.files); e.target.value = '' }} />
+      <div className="row" style={{ gap: 12, marginTop: -28 }}>{tile}</div>
+      <input ref={pick} type="file" accept="image/*" hidden onChange={e => { add(e.target.files); e.target.value = '' }} />
       <input ref={cam} type="file" accept="image/*" capture="user" hidden onChange={e => { add(e.target.files); e.target.value = '' }} />
       <div className="divider-or">or</div>
-      <Btn variant="secondary" icon="camera" onClick={() => cam.current?.click()} disabled={p.length >= 2}>Open Camera & Take Photo</Btn>
+      <Btn variant="secondary" icon="camera" onClick={() => cam.current?.click()} disabled={p.length >= 1}>Open Camera & Take Photo</Btn>
     </Step>
   )
 }
