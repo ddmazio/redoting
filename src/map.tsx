@@ -1,32 +1,26 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
+import { BLOCKS, BUILDINGS, CARLOS, CORNER, FROM, STREETS, type LatLng } from './streets'
 
-// Meeting spot: you start at Largo de Camões (Chiado) and walk to the
-// Miradouro de São Pedro de Alcântara, where Carlos is waiting.
-const START: [number, number] = [38.71065, -9.14335]
-const END: [number, number] = [38.71535, -9.1446]
-// Fallback if the routing service can't be reached: Rua da Misericórdia → Rua de São Pedro de Alcântara.
-const FALLBACK: [number, number][] = [START, [38.71105, -9.143], [38.712, -9.14335], [38.713, -9.14375], [38.7139, -9.1441], [38.7147, -9.1444], END]
-const KEY = 'ting-route-v1'
+const meters = (a: LatLng, b: LatLng) => L.latLng(a).distanceTo(L.latLng(b))
 
-async function loadRoute(): Promise<{ pts: [number, number][]; meters: number }> {
-  try {
-    const cached = sessionStorage.getItem(KEY)
-    if (cached) return JSON.parse(cached)
-  } catch { /* ignore */ }
-  const url = `https://routing.openstreetmap.de/routed-foot/route/v1/foot/${START[1]},${START[0]};${END[1]},${END[0]}?overview=full&geometries=geojson`
-  try {
-    const r = await fetch(url)
-    const j = await r.json()
-    const route = j.routes?.[0]
-    if (!route) throw new Error('no route')
-    const out = { pts: route.geometry.coordinates.map(([lng, lat]: [number, number]) => [lat, lng]) as [number, number][], meters: route.distance as number }
-    try { sessionStorage.setItem(KEY, JSON.stringify(out)) } catch { /* ignore */ }
-    return out
-  } catch {
-    return { pts: FALLBACK, meters: 650 }
+/** The walk: along Rua do Teixeira and around the corner. It starts exactly as far away as the match card says. */
+function walk(distance: number): LatLng[] {
+  const along = (t: number): LatLng => [CORNER[0] + (FROM[0] - CORNER[0]) * t, CORNER[1] + (FROM[1] - CORNER[1]) * t]
+  let t = 0
+  while (t < 1 && meters(along(t), CARLOS) < distance) t += 0.0005
+  return [along(t), CORNER, CARLOS]
+}
+/** Point at a fraction of the walk, by length. */
+function pointAt(pts: LatLng[], f: number): LatLng {
+  const legs = pts.slice(1).map((p, i) => meters(pts[i], p))
+  let left = legs.reduce((a, b) => a + b, 0) * f
+  for (let i = 0; i < legs.length; i++) {
+    if (left <= legs[i]) { const k = left / legs[i]; return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * k, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * k] }
+    left -= legs[i]
   }
+  return pts[pts.length - 1]
 }
 
 const avatarIcon = (src: string | undefined, label: string) => L.divIcon({
@@ -42,34 +36,29 @@ const meIcon = L.divIcon({
   html: '<span class="map-me"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 11L22 2L13 21L11 13L3 11Z" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>',
 })
 
-/** Real street map (OpenStreetMap, darkened with CSS) with the walking route to the match. */
-export function RealMap({ avatar, name, arrived, onMinutes }: { avatar?: string; name: string; arrived?: boolean; onMinutes?: (m: number) => void }) {
+const streetIcon = (name: string, angle: number) => L.divIcon({ className: 'map-street', iconSize: [0, 0], html: `<span style="transform:translate(-50%,-50%) rotate(${angle}deg)">${name}</span>` })
+
+/** Real streets (OpenStreetMap data, drawn in the app's colors so they stay sharp this close) with the short walk to the match. */
+export function RealMap({ avatar, name, distance, arrived, onMinutes }: { avatar?: string; name: string; distance: number; arrived?: boolean; onMinutes?: (m: number) => void }) {
   const el = useRef<HTMLDivElement>(null)
-  const [ready, setReady] = useState(false)
   useEffect(() => {
     if (!el.current) return
-    const map = L.map(el.current, { zoomControl: false, attributionControl: true, scrollWheelZoom: false })
+    const map = L.map(el.current, { zoomControl: false, attributionControl: true, scrollWheelZoom: false, zoomSnap: 0, maxZoom: 22 })
     map.attributionControl.setPrefix(false)
-    // OpenStreetMap tiles need no key; CSS turns them into a dark map that matches the app.
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-    }).addTo(map)
-    map.fitBounds(L.latLngBounds([START, END]), { paddingTopLeft: [70, 120], paddingBottomRight: [70, 170] })
-    let alive = true
-    loadRoute().then(({ pts, meters }) => {
-      if (!alive) return
-      L.polyline(pts, { color: '#c4b5fd', weight: 18, opacity: 0.25, lineCap: 'round', lineJoin: 'round' }).addTo(map)
-      L.polyline(pts, { color: '#c4b5fd', weight: 6, opacity: 1, lineCap: 'round', lineJoin: 'round' }).addTo(map)
-      L.marker(END, { icon: avatarIcon(avatar, name), keyboard: false, interactive: false }).addTo(map)
-      const mePos = arrived ? pts[Math.floor(pts.length * 0.72)] : START
-      L.marker(mePos, { icon: meIcon, keyboard: false, interactive: false }).addTo(map)
-      map.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [60, 120], paddingBottomRight: [60, 100], maxZoom: 18 })
-      onMinutes?.(Math.max(1, Math.round(meters / 80)))
-      setReady(true)
-    })
-    return () => { alive = false; map.remove() }
+    map.attributionControl.addAttribution('© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>')
+    const pts = walk(distance)
+    map.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [110, 150], paddingBottomRight: [110, 190], maxZoom: 20.65 })
+    const still = { interactive: false }
+    BLOCKS.forEach(b => L.polygon(b, { ...still, stroke: false, fillColor: '#1a1625', fillOpacity: 1 }).addTo(map))
+    BUILDINGS.forEach(b => L.polygon(b, { ...still, color: '#4a4262', weight: 1.2, fillColor: '#231e32', fillOpacity: 1 }).addTo(map))
+    STREETS.forEach(s => L.marker(s.at, { icon: streetIcon(s.name, s.angle), keyboard: false, ...still }).addTo(map))
+    L.polyline(pts, { ...still, color: '#c4b5fd', weight: 18, opacity: 0.25, lineCap: 'round', lineJoin: 'round' }).addTo(map)
+    L.polyline(pts, { ...still, color: '#c4b5fd', weight: 6, opacity: 1, lineCap: 'round', lineJoin: 'round' }).addTo(map)
+    L.marker(CARLOS, { icon: avatarIcon(avatar, name), keyboard: false, ...still }).addTo(map)
+    L.marker(arrived ? pointAt(pts, 0.62) : pts[0], { icon: meIcon, keyboard: false, ...still }).addTo(map)
+    onMinutes?.(Math.max(1, Math.round((meters(pts[0], pts[1]) + meters(pts[1], pts[2])) / 80)))
+    return () => { map.remove() }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [arrived, avatar, name])
-  return <div className={`map real ${ready ? 'ready' : ''}`} ref={el} role="img" aria-label={`Map with the walking route to ${name}`} />
+  }, [arrived, avatar, name, distance])
+  return <div className="map real" ref={el} role="img" aria-label={`Map with the walking route to ${name}`} />
 }

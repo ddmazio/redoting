@@ -20,17 +20,14 @@ a { color: inherit; }
 :focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* ---------- Shell: phone frame on desktop, full screen on phones ---------- */
+/* ---------- Shell: phone-sized screen on desktop, full screen on phones ---------- */
 .shell { min-height: 100%; display: flex; align-items: center; justify-content: center; gap: 56px; padding: 32px; }
-.shell-bg { position: fixed; inset: 0; pointer-events: none; background:
-  radial-gradient(40vw 40vw at 15% 80%, rgba(185, 166, 251, .16), transparent 70%),
-  radial-gradient(35vw 35vw at 85% 15%, rgba(127, 217, 181, .12), transparent 70%),
-  radial-gradient(30vw 30vw at 70% 90%, rgba(247, 165, 136, .1), transparent 70%); }
 .device-wrap { flex: none; width: calc(402px * var(--k, 1)); height: calc(874px * var(--k, 1)); }
 .device-wrap > .device { transform: scale(var(--k, 1)); transform-origin: top left; }
-.device { position: relative; width: 402px; height: 874px; border-radius: 56px; overflow: hidden; flex: none; isolation: isolate; transform: translateZ(0);
-  box-shadow: 0 0 0 10px #1c1926, 0 0 0 11px #2c2838, 0 40px 120px rgba(0, 0, 0, .55); }
-.device .island { position: absolute; z-index: 60; top: 11px; left: 50%; width: 124px; height: 36px; margin-left: -62px; border-radius: 20px; background: #000; pointer-events: none; }
+.device { position: relative; width: 402px; height: 874px; border-radius: 44px; overflow: hidden; flex: none; isolation: isolate; transform: translateZ(0); }
+/* ?rec: only the screen, square corners, flat background. Made for screen recordings. */
+.shell.rec { padding: 0; }
+.shell.rec .device { border-radius: 0; }
 
 .panel { width: 300px; max-height: calc(100vh - 64px); display: flex; flex-direction: column; gap: 18px; position: relative; }
 .panel h1 { font-size: 44px; letter-spacing: -.06em; margin: 0; font-weight: 600; line-height: 1; }
@@ -47,10 +44,10 @@ a { color: inherit; }
 
 @media (max-width: 760px), (max-height: 599px) {
   .shell { padding: 0; display: block; }
-  .shell-bg, .panel, .device .island { display: none; }
+  .panel { display: none; }
   .device-wrap { width: 100%; height: 100dvh; }
   .device-wrap > .device { transform: none; }
-  .device { width: 100%; height: 100dvh; border-radius: 0; box-shadow: none; }
+  .device { width: 100%; height: 100dvh; border-radius: 0; }
 }
 @media (max-width: 1060px) and (min-width: 761px) { .panel { display: none; } }
 
@@ -147,8 +144,8 @@ h1.h1.md { font-size: 26px; line-height: 30px; }
 .field select { appearance: none; cursor: pointer; }
 .field svg { flex: none; color: var(--text); }
 .row { display: flex; gap: 10px; }
-.country { flex: none; width: 110px; padding: 0 14px 0 18px; position: relative; }
-.country select { font-size: 17px; padding-right: 18px; }
+.country { flex: none; width: 122px; padding: 0 14px 0 18px; position: relative; }
+.country select { font-size: 16px; padding-right: 22px; }
 .country svg { position: absolute; right: 14px; pointer-events: none; }
 
 .code { display: flex; gap: 8px; }
@@ -323,10 +320,9 @@ h1.h1.md { font-size: 26px; line-height: 30px; }
 .signals > div { flex: 1; background: var(--surface); border-radius: 24px; padding: 14px; display: flex; flex-direction: column; gap: 6px; }
 .signals b { font-size: 24px; font-weight: 600; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .signals span { color: var(--muted); font-size: 12px; }
-.photo-tile { flex: 1; height: 220px; border-radius: 32px; position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; border: 0; }
+.photo-tile { flex: 1; height: 320px; border-radius: 32px; position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; border: 0; }
 .photo-tile.upload { background: var(--surface); }
-.photo-tile.empty { background: rgba(233, 227, 216, .5); border: 1.5px dashed var(--line); color: var(--dim); font-size: 13px; font-weight: 500; gap: 8px; }
-.photo-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.photo-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
 .photo-tile .rm { position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; border-radius: 16px; border: 0; background: rgba(21, 18, 30, .6); color: #fff; display: inline-flex; align-items: center; justify-content: center; }
 .divider-or { display: flex; align-items: center; gap: 14px; color: var(--muted); font-size: 14px; margin: 28px 0 26px; }
 .divider-or::before, .divider-or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
@@ -345,9 +341,8 @@ textarea.area:focus { border-color: var(--input-border); }
 .blink { animation: dot 1s ease-in-out infinite; }
 
 /* Real map (Leaflet) */
-.map.real { left: 0; right: 0; width: auto; margin: 0; top: 0; height: 520px; background: #1a1625; z-index: 0; }
-.map.real .leaflet-tile-pane { opacity: 0; transition: opacity .5s; }
-.map.real.ready .leaflet-tile-pane { opacity: 1; filter: invert(1) hue-rotate(200deg) saturate(.35) brightness(.78) contrast(.92); }
+.map.real { left: 0; right: 0; width: auto; margin: 0; top: 0; height: 520px; background: #342e46; z-index: 0; }
+.map-street span { position: absolute; white-space: nowrap; color: #a39db8; font: 500 11px var(--font); letter-spacing: .04em; }
 .map.real .leaflet-control-attribution { margin-bottom: 76px !important; background: rgba(21, 18, 30, .7); color: #8a84a3; font: 10px/1.4 var(--font); padding: 2px 8px; border-radius: 8px 0 0 8px; }
 .map.real .leaflet-control-attribution a { color: #b9b3cf; }
 .map-pin { background: none; border: 0; }

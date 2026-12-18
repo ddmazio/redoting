@@ -12,7 +12,9 @@ npm run dev      # http://localhost:5173
 npm run build    # production build in dist/
 ```
 
-On a computer the app shows inside a phone frame, with a list of every screen beside it (numbered like the Figma frames) and shortcuts to start over, skip sign-up or get a new match. On a phone it runs full screen.
+On a computer the app shows as a phone-sized screen, with a list of every screen beside it (numbered like the Figma frames) and shortcuts to start over, skip sign-up or get a new match. On a phone it runs full screen.
+
+To record the screen, open `/?rec`: only the app shows, with square corners and a flat background. `/?rec=off` brings the list back.
 
 ## Stack
 
