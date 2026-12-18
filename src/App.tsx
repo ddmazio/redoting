@@ -99,7 +99,7 @@ function DeviceFrame() {
     <div className="device-wrap" style={{ ['--k' as string]: framed ? k : 1 }}>
     <div className={`device ${framed ? 'framed' : ''}`} style={shake ? { animation: 'shake .12s linear 5' } : undefined}>
       <Banner />
-      <Routes location={loc} key={loc.pathname === '/' ? '/sign-in' : loc.pathname}>
+      <Routes location={loc} key={loc.pathname === '/' ? '/sign-in' : loc.pathname.startsWith('/summary/') ? '/summary' : loc.pathname}>
         <Route path="/" element={<SignIn intro />} />
         <Route path="/sign-in" element={<SignIn />} />
         <Route path="/trouble" element={<Trouble />} />
