@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { DAYS, DAY_NAMES, METRICS, SUMMARY, type Metric } from '../data'
 import { Icon } from '../icons'
@@ -20,6 +21,9 @@ export function Summary() {
   const day = q.has('d') ? Number(q.get('d')) : base?.day ?? 4
   const it = base && base.day === day && !q.has('d') ? base : withData.find(i => i.day === day)
   const has = !!it?.hasData
+  // The screen stays mounted between tabs (no dark flash); only go back to the top of the new tab
+  const bodyRef = useRef<HTMLDivElement>(null)
+  useEffect(() => { bodyRef.current?.scrollTo(0, 0) }, [metric])
   const go = (next: Metric, params: { i?: string; d?: number } = {}) => {
     const sp = new URLSearchParams()
     const iid = params.i ?? (params.d === undefined ? it?.id : undefined)
@@ -42,7 +46,7 @@ export function Summary() {
   const mins = it ? Math.max(1, Math.round(it.seconds / 60)) : 0
   return (
     <Screen label={`Interaction summary, ${meta.label}`} glows={[{ x: 180, y: -120, size: 320, color: glow, opacity: 0.16, blur: 130 }]}>
-      <div className="body" style={{ paddingBottom: 130 }}>
+      <div ref={bodyRef} className="body" style={{ paddingBottom: 130 }}>
         <TopBar back={back} title="Interaction Summary" right={<IconBtn icon="share" label="Share summary" onClick={share} />} compact />
         <div className="days" role="group" aria-label="Day of the week">
           {DAYS.map((d, i) => {
